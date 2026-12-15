@@ -437,6 +437,14 @@
             }
         }
 
+        function normalizeText(str) {
+            return String(str || '')
+                .normalize('NFC')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+
         function renderParentReport() {
             const classIdx = document.getElementById('parent-select-class').value;
             const studentName = document.getElementById('parent-select-student').value;
@@ -452,10 +460,16 @@
             document.getElementById('parent-report-area').classList.remove('d-none');
             document.getElementById('parent-student-label').innerText = `${studentName} - Lớp ${cls.name}`;
 
+            const targetClass = normalizeText(cls.name);
+            const targetStudent = normalizeText(studentName);
+
             const childSubmissions = appData.submissions
-                .filter(s => s.className === cls.name && s.studentName === studentName)
+                .filter(s =>
+                    normalizeText(s.className) === targetClass &&
+                    normalizeText(s.studentName) === targetStudent
+                )
                 .slice()
-                .reverse(); // Bài nộp gần nhất lên đầu
+                .reverse();
 
             const uniqueQuizzes = new Set(childSubmissions.map(s => s.quizTitle));
             document.getElementById('stat-total-attempts').innerText = childSubmissions.length;
