@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MrNguyen-Ôn Tập Tin Học-HK1</title>
+    <title>Ôn Tập Tin Học Học Kì 1</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background-color: #f0f4f8; font-family: 'Segoe UI', sans-serif; }
@@ -16,24 +16,46 @@
         .q-num-btn { width: 45px; height: 45px; margin: 4px; font-weight: bold; border-radius: 8px; }
         .q-num-btn.answered { background-color: #0d6efd; color: white; border-color: #0d6efd; }
         .q-num-btn.current { outline: 3px solid #ffc107; }
+        .stat-box { background: #f8f9fa; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #e9ecef; }
     </style>
 </head>
 <body>
     <div class="container py-4">
         <div class="text-center mb-4">
             <h2 class="text-primary fw-bold">💻 ÔN TẬP KIẾN THỨC TIN HỌC - HỌC KÌ 1</h2>
-            <p class="text-muted">Hệ thống ôn tập kiến thức Tin học dành cho học sinh lớp Thầy Nguyên</p>
+            <p class="text-muted">Hệ thống luyện tập trắc nghiệm & theo dõi kết quả học tập</p>
         </div>
 
-        <!-- MÀN HÌNH ĐANG TẢI DỮ LIỆU TỪ GOOGLE SHEETS -->
+        <!-- ĐANG TẢI DỮ LIỆU -->
         <div id="loading-box" class="text-center py-5">
             <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
-            <p class="mt-3 fw-bold text-secondary">Đang tải danh sách lớp và bộ câu hỏi...</p>
+            <p class="mt-3 fw-bold text-secondary">Đang tải danh sách lớp, bộ câu hỏi và dữ liệu kết quả...</p>
         </div>
 
-        <!-- BƯỚC 1: CHỌN LỚP & TÊN -->
+        <!-- MÀN HÌNH CHỌN VAI TRÒ: HỌC SINH / PHỤ HUYNH -->
+        <div id="step-role" class="card p-4 mx-auto d-none" style="max-width: 580px;">
+            <h4 class="mb-3 text-center fw-bold">Chào mừng bạn đến với hệ thống</h4>
+            <p class="text-muted text-center mb-4">Vui lòng chọn mục bạn muốn truy cập:</p>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <button class="btn btn-primary w-100 py-4 fw-bold fs-5 rounded-3" onclick="openStudentMode()">
+                        🎒 Học sinh<br><span class="fs-6 fw-normal">Vào làm bài ôn tập</span>
+                    </button>
+                </div>
+                <div class="col-sm-6">
+                    <button class="btn btn-outline-success w-100 py-4 fw-bold fs-5 rounded-3" onclick="openParentMode()">
+                        👨‍👩‍👧 Phụ huynh<br><span class="fs-6 fw-normal">Xem kết quả của con</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HỌC SINH: CHỌN LỚP & TÊN -->
         <div id="step-login" class="card p-4 mx-auto d-none" style="max-width: 550px;">
-            <h4 class="mb-3 text-center">Chọn thông tin của em</h4>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Thông tin học sinh</h4>
+                <button class="btn btn-sm btn-outline-secondary" onclick="backToRole()">⬅ Đổi vai trò</button>
+            </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">1. Chọn Lớp:</label>
                 <select id="select-class" class="form-select form-select-lg" onchange="onClassChange()">
@@ -49,17 +71,17 @@
             <button class="btn btn-primary btn-lg w-100 fw-bold" onclick="goToQuizList()">Bắt đầu ôn tập ➔</button>
         </div>
 
-        <!-- BƯỚC 2: CHỌN BÀI ÔN TẬP THEO KHỐI -->
+        <!-- HỌC SINH: CHỌN BÀI ÔN TẬP -->
         <div id="step-quizzes" class="card p-4 mx-auto d-none" style="max-width: 650px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="mb-0">Xin chào, <span id="display-student" class="text-primary"></span>!</h4>
-                <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">Đổi bạn khác</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">Trang chủ</button>
             </div>
             <p class="text-muted">Chọn một bộ đề ôn tập dành cho <strong>Khối <span id="display-grade"></span></strong>:</p>
             <div id="quiz-list" class="list-group"></div>
         </div>
 
-        <!-- BƯỚC 3: LÀM BÀI TRẮC NGHIỆM (GIAO DIỆN SÁT HẠCH) -->
+        <!-- HỌC SINH: LÀM BÀI -->
         <div id="step-exam" class="d-none">
             <div class="row g-4">
                 <div class="col-md-8">
@@ -73,7 +95,7 @@
 
                         <div class="d-flex justify-content-between mt-auto pt-4">
                             <button class="btn btn-secondary btn-lg" id="btn-prev" onclick="changeQuestion(-1)">⬅ Câu trước</button>
-                            <button class="btn btn-primary btn-lg" id="btn-next" onclick="changeQuestion(1)">Câu tiếp theo ➔</button>
+                            <button class="btn btn-primary btn-lg" id="btn-next" onclick="changeQuestion(1)">Câu tiếp ➔</button>
                         </div>
                     </div>
                 </div>
@@ -94,13 +116,79 @@
                 </div>
             </div>
         </div>
+
+        <!-- PHỤ HUYNH: XEM KẾT QUẢ HỌC TẬP CỦA CON -->
+        <div id="step-parent" class="card p-4 mx-auto d-none" style="max-width: 820px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0 text-success fw-bold">👨‍👩‍👧 GÓC PHỤ HUYNH - THEO DÕI KẾT QUẢ HỌC TẬP</h4>
+                <button class="btn btn-sm btn-outline-secondary" onclick="backToRole()">⬅ Đổi vai trò</button>
+            </div>
+            <p class="text-muted">Chọn lớp và tên của con để xem danh sách các bài ôn tập đã hoàn thành và điểm số.</p>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">1. Chọn Lớp của con:</label>
+                    <select id="parent-select-class" class="form-select form-select-lg" onchange="onParentClassChange()">
+                        <option value="">-- Chọn lớp --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">2. Chọn Họ và Tên của con:</label>
+                    <select id="parent-select-student" class="form-select form-select-lg" disabled onchange="renderParentReport()">
+                        <option value="">-- Vui lòng chọn lớp trước --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="parent-report-area" class="d-none">
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4">
+                        <div class="stat-box">
+                            <div class="text-muted small">Tổng số bài đã làm</div>
+                            <div class="fs-3 fw-bold text-primary" id="stat-total-attempts">0</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="stat-box">
+                            <div class="text-muted small">Số đề khác nhau đã làm</div>
+                            <div class="fs-3 fw-bold text-success" id="stat-unique-quizzes">0</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="stat-box">
+                            <div class="text-muted small">Lần làm gần nhất</div>
+                            <div class="fs-6 fw-bold text-dark mt-2" id="stat-last-time">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3">Chi tiết các bài đã làm (<span id="parent-student-label" class="text-success"></span>)</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 60px;" class="text-center">STT</th>
+                                <th>Tên bài ôn tập</th>
+                                <th style="width: 140px;" class="text-center">Điểm số</th>
+                                <th style="width: 190px;">Thời gian nộp bài</th>
+                            </tr>
+                        </thead>
+                        <tbody id="parent-submissions-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="parent-empty-hint" class="alert alert-light border text-center text-muted">
+                Vui lòng chọn <strong>Lớp</strong> và <strong>Họ và tên</strong> của con để xem chi tiết kết quả.
+            </div>
+        </div>
     </div>
 
     <script>
         // DÁN LINK GOOGLE APPS SCRIPT CỦA THẦY VÀO DÒNG DƯỚI ĐÂY:
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyfvIeJcgPaE6ZmiLIaMhDEDqahd8ihP1OvmNKLcNAIVnKReWmLZxNC5JSWro7r_2-e5Q/exec';
 
-        let appData = { classes: [], quizzes: [] };
+        let appData = { classes: [], quizzes: [], submissions: [] };
         let selectedClass = null;
         let selectedStudent = '';
         let currentQuiz = null;
@@ -108,23 +196,55 @@
         let currentIndex = 0;
         let isSubmitted = false;
 
-        // Tải toàn bộ dữ liệu từ Google Sheets
         fetch(SCRIPT_URL)
             .then(res => res.json())
             .then(data => {
-                appData = data;
-                document.getElementById('loading-box').classList.add('d-none');
-                document.getElementById('step-login').classList.remove('d-none');
+                appData = {
+                    classes: data.classes || [],
+                    quizzes: data.quizzes || [],
+                    submissions: data.submissions || []
+                };
 
-                const select = document.getElementById('select-class');
-                data.classes.forEach((c, index) => {
-                    select.innerHTML += `<option value="${index}">Lớp ${c.name} (Khối ${c.grade})</option>`;
+                document.getElementById('loading-box').classList.add('d-none');
+                document.getElementById('step-role').classList.remove('d-none');
+
+                // Đổ danh sách lớp cho cả Học sinh và Phụ huynh
+                const studentClassSelect = document.getElementById('select-class');
+                const parentClassSelect = document.getElementById('parent-select-class');
+
+                appData.classes.forEach((c, index) => {
+                    const optionHtml = `<option value="${index}">Lớp ${c.name} (Khối ${c.grade})</option>`;
+                    studentClassSelect.innerHTML += optionHtml;
+                    parentClassSelect.innerHTML += optionHtml;
                 });
             })
-            .catch(err => {
-                document.getElementById('loading-box').innerHTML = '<div class="alert alert-danger">Lỗi kết nối dữ liệu Google Sheets. Thầy kiểm tra lại đường dẫn SCRIPT_URL nhé!</div>';
+            .catch(() => {
+                document.getElementById('loading-box').innerHTML =
+                    '<div class="alert alert-danger">Lỗi kết nối dữ liệu Google Sheets. Thầy kiểm tra lại đường dẫn SCRIPT_URL nhé!</div>';
             });
 
+        function hideAllSteps() {
+            ['step-role', 'step-login', 'step-quizzes', 'step-exam', 'step-parent'].forEach(id => {
+                document.getElementById(id).classList.add('d-none');
+            });
+        }
+
+        function backToRole() {
+            hideAllSteps();
+            document.getElementById('step-role').classList.remove('d-none');
+        }
+
+        function openStudentMode() {
+            hideAllSteps();
+            document.getElementById('step-login').classList.remove('d-none');
+        }
+
+        function openParentMode() {
+            hideAllSteps();
+            document.getElementById('step-parent').classList.remove('d-none');
+        }
+
+        // --- LUỒNG HỌC SINH ---
         function onClassChange() {
             const idx = document.getElementById('select-class').value;
             const studentSelect = document.getElementById('select-student');
@@ -149,8 +269,7 @@
                 return;
             }
 
-            document.getElementById('step-login').classList.add('d-none');
-            document.getElementById('step-exam').classList.add('d-none');
+            hideAllSteps();
             document.getElementById('step-quizzes').classList.remove('d-none');
 
             document.getElementById('display-student').innerText = `${selectedStudent} (${selectedClass.name})`;
@@ -180,7 +299,7 @@
             currentIndex = 0;
             isSubmitted = false;
 
-            document.getElementById('step-quizzes').classList.add('d-none');
+            hideAllSteps();
             document.getElementById('step-exam').classList.remove('d-none');
             document.getElementById('exam-title').innerText = quiz.title;
             document.getElementById('btn-submit').classList.remove('d-none');
@@ -261,6 +380,9 @@
                 if (userAnswers[idx] === q.answer) score++;
             });
 
+            const scoreText = `${score}/${currentQuiz.questions.length}`;
+            const nowStr = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+
             document.getElementById('btn-submit').classList.add('d-none');
             document.getElementById('btn-back-list').classList.remove('d-none');
             document.getElementById('result-box').classList.remove('d-none');
@@ -268,7 +390,16 @@
 
             renderQuestion();
 
-            // Gửi kết quả về Google Sheets (dùng mode no-cors để tránh lỗi chặn trình duyệt)
+            // Cập nhật tạm vào bộ nhớ hiện tại để phụ huynh xem ngay nếu tra cứu liền
+            appData.submissions.push({
+                studentName: selectedStudent,
+                className: selectedClass.name,
+                grade: selectedClass.grade,
+                quizTitle: currentQuiz.title,
+                scoreText: scoreText,
+                timestamp: nowStr
+            });
+
             fetch(SCRIPT_URL, {
                 method: 'POST',
                 mode: 'no-cors',
@@ -284,6 +415,73 @@
             }).then(() => {
                 document.getElementById('save-status').innerText = '✔ Đã lưu kết quả vào hệ thống của Thầy!';
             });
+        }
+
+        // --- LUỒNG PHỤ HUYNH ---
+        function onParentClassChange() {
+            const idx = document.getElementById('parent-select-class').value;
+            const studentSelect = document.getElementById('parent-select-student');
+
+            studentSelect.innerHTML = '<option value="">-- Chọn tên của con --</option>';
+            document.getElementById('parent-report-area').classList.add('d-none');
+            document.getElementById('parent-empty-hint').classList.remove('d-none');
+
+            if (idx !== '') {
+                const cls = appData.classes[idx];
+                studentSelect.disabled = false;
+                cls.students.forEach(st => {
+                    studentSelect.innerHTML += `<option value="${st}">${st}</option>`;
+                });
+            } else {
+                studentSelect.disabled = true;
+            }
+        }
+
+        function renderParentReport() {
+            const classIdx = document.getElementById('parent-select-class').value;
+            const studentName = document.getElementById('parent-select-student').value;
+
+            if (classIdx === '' || !studentName) {
+                document.getElementById('parent-report-area').classList.add('d-none');
+                document.getElementById('parent-empty-hint').classList.remove('d-none');
+                return;
+            }
+
+            const cls = appData.classes[classIdx];
+            document.getElementById('parent-empty-hint').classList.add('d-none');
+            document.getElementById('parent-report-area').classList.remove('d-none');
+            document.getElementById('parent-student-label').innerText = `${studentName} - Lớp ${cls.name}`;
+
+            const childSubmissions = appData.submissions
+                .filter(s => s.className === cls.name && s.studentName === studentName)
+                .slice()
+                .reverse(); // Bài nộp gần nhất lên đầu
+
+            const uniqueQuizzes = new Set(childSubmissions.map(s => s.quizTitle));
+            document.getElementById('stat-total-attempts').innerText = childSubmissions.length;
+            document.getElementById('stat-unique-quizzes').innerText = uniqueQuizzes.size;
+            document.getElementById('stat-last-time').innerText = childSubmissions.length > 0 ? childSubmissions[0].timestamp : 'Chưa có';
+
+            const tbody = document.getElementById('parent-submissions-tbody');
+            if (childSubmissions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            Con chưa thực hiện bài ôn tập nào trên hệ thống.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = childSubmissions.map((item, i) => `
+                <tr>
+                    <td class="text-center fw-bold">${i + 1}</td>
+                    <td>${item.quizTitle}</td>
+                    <td class="text-center"><span class="badge bg-success fs-6">${item.scoreText}</span></td>
+                    <td>${item.timestamp}</td>
+                </tr>
+            `).join('');
         }
     </script>
 </body>
