@@ -478,7 +478,10 @@ function renderParentReport() {
     const uniqueQuizzes = new Set(childSubmissions.map(s => s.quizTitle));
     document.getElementById('stat-total-attempts').innerText = childSubmissions.length;
     document.getElementById('stat-unique-quizzes').innerText = uniqueQuizzes.size;
-    document.getElementById('stat-last-time').innerText = childSubmissions.length > 0 ? childSubmissions[0].timestamp : 'Chưa có';
+    document.getElementById('stat-last-time').innerText =
+    childSubmissions.length > 0
+        ? formatShortTime(childSubmissions[0].timestamp || childSubmissions[0].time || '')
+        : 'Chưa có';
 
     const tbody = document.getElementById('parent-submissions-tbody');
     if (childSubmissions.length === 0) {
