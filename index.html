@@ -437,66 +437,70 @@
             }
         }
 
-        function normalizeText(str) {
-            return String(str || '')
-                .normalize('NFC')
-                .replace(/\s+/g, ' ')
-                .trim()
-                .toLowerCase();
-        }
+       function normalizeName(str) {
+    return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+}
 
-        function renderParentReport() {
-            const classIdx = document.getElementById('parent-select-class').value;
-            const studentName = document.getElementById('parent-select-student').value;
+function renderParentReport() {
+    const classIdx = document.getElementById('parent-select-class').value;
+    const studentName = document.getElementById('parent-select-student').value;
 
-            if (classIdx === '' || !studentName) {
-                document.getElementById('parent-report-area').classList.add('d-none');
-                document.getElementById('parent-empty-hint').classList.remove('d-none');
-                return;
-            }
+    if (classIdx === '' || !studentName) {
+        document.getElementById('parent-report-area').classList.add('d-none');
+        document.getElementById('parent-empty-hint').classList.remove('d-none');
+        return;
+    }
 
-            const cls = appData.classes[classIdx];
-            document.getElementById('parent-empty-hint').classList.add('d-none');
-            document.getElementById('parent-report-area').classList.remove('d-none');
-            document.getElementById('parent-student-label').innerText = `${studentName} - Lớp ${cls.name}`;
+    const cls = appData.classes[classIdx];
+    document.getElementById('parent-empty-hint').classList.add('d-none');
+    document.getElementById('parent-report-area').classList.remove('d-none');
+    document.getElementById('parent-student-label').innerText = `${studentName} - Lớp ${cls.name}`;
 
-            const targetClass = normalizeText(cls.name);
-            const targetStudent = normalizeText(studentName);
+    const targetClass = normalizeName(cls.name);
+    const targetStudent = normalizeName(studentName);
 
-            const childSubmissions = appData.submissions
-                .filter(s =>
-                    normalizeText(s.className) === targetClass &&
-                    normalizeText(s.studentName) === targetStudent
-                )
-                .slice()
-                .reverse();
+    const list = Array.isArray(appData.submissions) ? appData.submissions : [];
+    const childSubmissions = list
+        .filter(s =>
+            normalizeName(s.className) === targetClass &&
+            normalizeName(s.studentName) === targetStudent
+        )
+        .slice()
+        .reverse();
 
-            const uniqueQuizzes = new Set(childSubmissions.map(s => s.quizTitle));
-            document.getElementById('stat-total-attempts').innerText = childSubmissions.length;
-            document.getElementById('stat-unique-quizzes').innerText = uniqueQuizzes.size;
-            document.getElementById('stat-last-time').innerText = childSubmissions.length > 0 ? childSubmissions[0].timestamp : 'Chưa có';
+    const uniqueQuizzes = new Set(childSubmissions.map(s => s.quizTitle));
+    document.getElementById('stat-total-attempts').innerText = childSubmissions.length;
+    document.getElementById('stat-unique-quizzes').innerText = uniqueQuizzes.size;
+    document.getElementById('stat-last-time').innerText = childSubmissions.length > 0 ? childSubmissions[0].timestamp : 'Chưa có';
 
-            const tbody = document.getElementById('parent-submissions-tbody');
-            if (childSubmissions.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="text-center text-muted py-4">
-                            Con chưa thực hiện bài ôn tập nào trên hệ thống.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
+    const tbody = document.getElementById('parent-submissions-tbody');
+    if (childSubmissions.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center text-muted py-4">
+                    Chưa tìm thấy bài làm cho "${studentName}" (Lớp ${cls.name}).
+                </td>
+            </tr>
+        `;
+        return;
+    }
 
-            tbody.innerHTML = childSubmissions.map((item, i) => `
-                <tr>
-                    <td class="text-center fw-bold">${i + 1}</td>
-                    <td>${item.quizTitle}</td>
-                    <td class="text-center"><span class="badge bg-success fs-6">${item.scoreText}</span></td>
-                    <td>${item.timestamp}</td>
-                </tr>
-            `).join('');
-        }
+    tbody.innerHTML = childSubmissions.map((item, i) => `
+        <tr>
+            <td class="text-center fw-bold">${i + 1}</td>
+            <td>${item.quizTitle}</td>
+            <td class="text-center"><span class="badge bg-success fs-6">${item.scoreText || ''}</span></td>
+            <td>${item.timestamp || ''}</td>
+        </tr>
+    `).join('');
+}
     </script>
 </body>
 </html>
