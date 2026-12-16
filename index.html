@@ -238,12 +238,7 @@
             hideAllSteps();
             document.getElementById('step-login').classList.remove('d-none');
         }
-
-        function openParentMode() {
-            hideAllSteps();
-            document.getElementById('step-parent').classList.remove('d-none');
-        }
-
+ 
         // --- LUỒNG HỌC SINH ---
         function onClassChange() {
             const idx = document.getElementById('select-class').value;
@@ -528,6 +523,38 @@ function renderParentReport() {
     }
 
     return str;
+}
+        function refreshAppData() {
+    const bustUrl = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    return fetch(bustUrl)
+        .then(res => res.json())
+        .then(data => {
+            appData = {
+                classes: data.classes || [],
+                quizzes: data.quizzes || [],
+                submissions: data.submissions || []
+            };
+            return appData;
+        });
+}
+
+function openParentMode() {
+    hideAllSteps();
+    document.getElementById('step-parent').classList.remove('d-none');
+
+    // Tự động tải dữ liệu mới nhất từ Google Sheets (bỏ qua cache)
+    refreshAppData().then(() => {
+        const parentClassSelect = document.getElementById('parent-select-class');
+        const currentVal = parentClassSelect.value;
+        parentClassSelect.innerHTML = '<option value="">-- Chọn lớp --</option>';
+        appData.classes.forEach((c, index) => {
+            parentClassSelect.innerHTML += `<option value="${index}">Lớp ${c.name} (Khối ${c.grade})</option>`;
+        });
+        if (currentVal !== '') {
+            parentClassSelect.value = currentVal;
+            onParentClassChange();
+        }
+    });
 }
     </script>
 </body>
